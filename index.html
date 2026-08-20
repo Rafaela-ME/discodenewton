@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disco de Newton — A soma de todas as cores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0e0f1a;
+    --bg-soft: #14162590;
+    --paper: #f6f1e6;
+    --paper-dim: #e9e2d0;
+    --ink: #eae6d9;
+    --ink-dim: #a9a6b4;
+    --ink-on-paper: #201c2b;
+    --ink-on-paper-dim: #5c5670;
+    --rule: #2a2c40;
+
+    --c-red: #d94f3d;
+    --c-orange: #e2882e;
+    --c-yellow: #e0b93a;
+    --c-green: #4c8f5c;
+    --c-blue: #3c6fa8;
+    --c-indigo: #4a4188;
+    --c-violet: #7c4f8f;
+
+    --radius: 2px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--c-orange);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--c-orange);
+    display:inline-block;
+  }
+
+  a{ color:inherit; }
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  header.site-nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:50;
+    backdrop-filter:blur(10px);
+    background:var(--bg-soft);
+    border-bottom:1px solid var(--rule);
+  }
+  .nav-inner{
+    max-width:1120px;
+    margin:0 auto;
+    padding:16px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .nav-logo{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .nav-logo .dot{
+    width:10px; height:10px;
+    border-radius:50%;
+    background:conic-gradient(var(--c-red),var(--c-orange),var(--c-yellow),var(--c-green),var(--c-blue),var(--c-indigo),var(--c-violet),var(--c-red));
+    flex-shrink:0;
+  }
+  nav.links{
+    display:flex;
+    gap:28px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+  nav.links a{
+    text-decoration:none;
+    color:var(--ink-dim);
+    transition:color .2s;
+    padding-bottom:2px;
+    border-bottom:1px solid transparent;
+  }
+  nav.links a:hover{ color:var(--ink); border-color:var(--c-orange); }
+  @media (max-width:760px){ nav.links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:170px 0 110px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 700px 500px at 78% 8%, #241f3a 0%, transparent 60%);
+    pointer-events:none;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:64px;
+    align-items:center;
+    position:relative;
+  }
+  @media (max-width:860px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .hero{ padding:140px 0 70px; }
+  }
+
+  .hero h1{
+    font-size:clamp(38px, 5.4vw, 62px);
+    line-height:1.06;
+    margin:20px 0 22px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    background:linear-gradient(90deg,var(--c-red),var(--c-orange),var(--c-yellow),var(--c-green),var(--c-blue),var(--c-violet));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p.lead{
+    color:var(--ink-dim);
+    font-size:17px;
+    max-width:46ch;
+    margin-bottom:34px;
+  }
+
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:13px 22px;
+    border-radius:var(--radius);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    border:1px solid var(--rule);
+    transition:all .2s ease;
+    background:transparent;
+    color:var(--ink);
+  }
+  .btn.primary{
+    background:var(--paper);
+    color:var(--ink-on-paper);
+    border-color:var(--paper);
+  }
+  .btn.primary:hover{ background:var(--c-orange); border-color:var(--c-orange); color:#100b04; }
+  .btn.ghost:hover{ border-color:var(--ink-dim); }
+
+  /* ---------- DISC (signature element) ---------- */
+  .disc-stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .disc-shell{
+    position:relative;
+    width:clamp(220px, 26vw, 320px);
+    aspect-ratio:1/1;
+  }
+  .disc-face{
+    width:100%; height:100%;
+    border-radius:50%;
+    background:conic-gradient(
+      var(--c-red) 0deg 51.43deg,
+      var(--c-orange) 51.43deg 102.86deg,
+      var(--c-yellow) 102.86deg 154.29deg,
+      var(--c-green) 154.29deg 205.71deg,
+      var(--c-blue) 205.71deg 257.14deg,
+      var(--c-indigo) 257.14deg 308.57deg,
+      var(--c-violet) 308.57deg 360deg
+    );
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08);
+    animation: spin 6s linear infinite;
+    position:relative;
+  }
+  .disc-face::after{
+    content:"";
+    position:absolute;
+    inset:44%;
+    background:var(--bg);
+    border-radius:50%;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .disc-overlay{
+    position:absolute; inset:0;
+    border-radius:50%;
+    background:#f7f4ea;
+    opacity:0;
+    transition:opacity .6s ease;
+    pointer-events:none;
+  }
+  .disc-shell.fast .disc-face{ animation-duration:0.35s; }
+  .disc-shell.fast .disc-overlay{ opacity:0.86; }
+
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .disc-caption{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    text-align:center;
+    max-width:280px;
+    line-height:1.5;
+  }
+  .disc-toggle{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    background:transparent;
+    border:1px solid var(--rule);
+    color:var(--ink);
+    padding:9px 16px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .disc-toggle:hover{ border-color:var(--c-orange); color:var(--c-orange); }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:96px 0; border-top:1px solid var(--rule); }
+  section:first-of-type{ border-top:none; }
+
+  .section-head{ max-width:640px; margin-bottom:44px; }
+  .section-head h2{ font-size:clamp(28px,3.4vw,38px); margin-top:14px; }
+
+  .two-col{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:56px;
+    align-items:start;
+  }
+  .two-col.reverse{ grid-template-columns:0.9fr 1.1fr; }
+  .two-col.reverse .plate{ order:-1; }
+  @media (max-width:820px){
+    .two-col, .two-col.reverse{ grid-template-columns:1fr; }
+    .two-col.reverse .plate{ order:0; }
+  }
+
+  p{ color:var(--ink-dim); }
+  p + p{ margin-top:16px; }
+  .prose p{ color:var(--ink-dim); }
+  .prose strong{ color:var(--ink); font-weight:600; }
+
+  /* ---------- IMAGE PLATES ---------- */
+  .plate{
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:14px 14px 18px;
+    box-shadow:0 24px 48px -24px rgba(0,0,0,.55);
+  }
+  .plate .frame{
+    width:100%;
+    aspect-ratio:4/3;
+    background:
+      repeating-linear-gradient(45deg, #ded5bd 0 2px, transparent 2px 14px),
+      var(--paper-dim);
+    border:1px dashed #c9bd9c;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+  .plate img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .plate .frame .placeholder-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-on-paper-dim);
+    text-align:center;
+    padding:0 18px;
+    line-height:1.5;
+  }
+  .plate figcaption{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-on-paper-dim);
+    margin-top:10px;
+    line-height:1.5;
+  }
+  .plate figcaption b{ color:var(--ink-on-paper); font-weight:600; }
+
+  /* ---------- STEP LIST (mechanism) ---------- */
+  .mech-list{ list-style:none; display:flex; flex-direction:column; }
+  .mech-list li{
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:18px;
+    padding:20px 0;
+    border-top:1px solid var(--rule);
+  }
+  .mech-list li:last-child{ border-bottom:1px solid var(--rule); }
+  .mech-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--c-orange);
+    padding-top:3px;
+  }
+  .mech-body h3{ font-size:17px; font-weight:600; margin-bottom:4px; color:var(--ink); font-family:'Inter',sans-serif; }
+  .mech-body p{ font-size:14.5px; }
+
+  /* ---------- TUTORIAL ---------- */
+  .tutorial-grid{
+    display:grid;
+    grid-template-columns:0.85fr 1.15fr;
+    gap:56px;
+  }
+  @media (max-width:820px){ .tutorial-grid{ grid-template-columns:1fr; } }
+
+  .materials{
+    background:#171a2c;
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    padding:26px 26px 30px;
+  }
+  .materials h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:18px;
+  }
+  .materials ul{ list-style:none; }
+  .materials li{
+    padding:10px 0;
+    border-top:1px solid var(--rule);
+    font-size:14.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .materials li::before{
+    content:"";
+    width:6px; height:6px;
+    background:var(--c-orange);
+    border-radius:50%;
+    flex-shrink:0;
+  }
+
+  .steps{ counter-reset:step; }
+  .step{
+    display:grid;
+    grid-template-columns:36px 1fr;
+    gap:16px;
+    padding-bottom:26px;
+    position:relative;
+  }
+  .step::before{
+    counter-increment:step;
+    content:counter(step,decimal-leading-zero);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--c-orange);
+  }
+  .step::after{
+    content:"";
+    position:absolute;
+    left:17px; top:26px; bottom:0;
+    width:1px;
+    background:var(--rule);
+  }
+  .step:last-child::after{ display:none; }
+  .step h4{ font-family:'Inter',sans-serif; font-weight:600; font-size:15px; color:var(--ink); margin-bottom:4px; }
+  .step p{ font-size:14.5px; }
+
+  /* ---------- CURIOSITIES ---------- */
+  .curio-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:1px;
+    background:var(--rule);
+    border:1px solid var(--rule);
+  }
+  @media (max-width:760px){ .curio-grid{ grid-template-columns:1fr; } }
+  .curio-card{
+    background:var(--bg);
+    padding:30px;
+  }
+  .curio-card .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--c-orange);
+    margin-bottom:10px;
+    display:block;
+  }
+  .curio-card p{ font-size:14.5px; }
+  .curio-card .frame{ margin-top:16px; aspect-ratio:16/9; }
+
+  /* ---------- BLOCKQUOTE ---------- */
+  .pull{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(22px,2.6vw,30px);
+    line-height:1.4;
+    color:var(--ink);
+    max-width:800px;
+    padding:6px 0 6px 28px;
+    border-left:2px solid var(--c-orange);
+  }
+  .pull span{ display:block; font-family:'JetBrains Mono', monospace; font-style:normal; font-size:12px; color:var(--ink-dim); margin-top:14px; letter-spacing:0.04em; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--rule);
+    padding:56px 0 40px;
+  }
+  .footer-grid{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:24px;
+    align-items:flex-end;
+  }
+  footer p{ font-size:13px; color:var(--ink-dim); max-width:46ch; }
+  footer .fmark{ font-family:'Fraunces',serif; font-size:17px; font-weight:600; color:var(--ink); }
+  footer small{ display:block; margin-top:18px; font-family:'JetBrains Mono', monospace; font-size:11px; color:#5f5d70; }
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-logo"><span class="dot"></span>Disco de Newton</div>
+    <nav class="links">
+      <a href="#quem-foi">Newton</a>
+      <a href="#estudos-luz">A luz</a>
+      <a href="#como-funciona">O disco</a>
+      <a href="#tutorial">Tutorial</a>
+      <a href="#curiosidades">Curiosidades</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="topo">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Óptica · Síntese aditiva da luz</span>
+        <h1>A luz branca é a soma <em>de todas as cores</em>.</h1>
+        <p class="lead">O Disco de Newton é um experimento físico educacional que demonstra, a olho nu, como as sete cores do espectro visível se recombinam em branco quando giram em alta velocidade — a mesma ideia que Isaac Newton comprovou com um prisma, há mais de três séculos.</p>
+        <div class="hero-actions">
+          <a href="#como-funciona" class="btn primary">Como funciona ↓</a>
+          <a href="#tutorial" class="btn ghost">Ver o tutorial</a>
+        </div>
+      </div>
+      <div class="disc-stage">
+        <div class="disc-shell" id="discShell">
+          <div class="disc-face"></div>
+          <div class="disc-overlay"></div>
+        </div>
+        <button class="disc-toggle" id="discToggle">Acelerar rotação</button>
+        <p class="disc-caption">Clique para simular a rotação em alta velocidade e observar a ilusão de fusão das cores em branco.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRODUÇÃO -->
+  <section id="introducao">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Introdução</span>
+        <h2>Um círculo de cores que engana o olho</h2>
+      </div>
+      <div class="two-col">
+        <div class="prose">
+          <p>O disco de Newton é um experimento físico educacional, que explica a luz branca na área da óptica. Consiste de um disco com sete cores <strong>(vermelho, laranja, amarelo, verde, azul, índigo e violeta)</strong>, que gira em alta velocidade, fazendo com que as cores se misturem a olho nu, e o disco pareça ficar branco.</p>
+          <p>Essa ilusão ocorre porque nossos olhos não conseguem ver cada cor do disco de Newton em alta velocidade separadamente. A imagem de todas as cores fica gravada na nossa mente por um instante curto, criando a ilusão de que se misturam em uma só cor branca — um fenômeno conhecido como <strong>persistência retiniana</strong>.</p>
+        </div>
+        <div class="plate">
+          <figure>
+            <div class="frame">
+              <img src="img1.png" alt="Retrato de Isaac Newton" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <span class="placeholder-label" style="display:none;">Fig. 1 — espaço reservado para<br><b>img1.png</b><br>Retrato de Isaac Newton</span>
+            </div>
+            <figcaption><b>Fig. 1</b> — Isaac Newton (1643–1727), autor dos estudos que fundamentam o experimento.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUEM FOI NEWTON -->
+  <section id="quem-foi">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Isaac Newton — quem foi?</span>
+        <h2>O físico que decompôs a luz</h2>
+      </div>
+      <div class="prose" style="max-width:760px;">
+        <p>Isaac Newton (1643–1727) foi um renomado físico, astrônomo e matemático inglês, criador de estudos e teorias que são utilizados até hoje no mundo todo. É famoso pela formulação das <strong>três leis do movimento</strong> (leis de Newton) e da <strong>lei da gravitação universal</strong>. Também estudou a composição da luz branca, o que conduziu à óptica moderna. Suas obras são referências fundamentais para o estudo da matemática e da física atual.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTUDOS SOBRE A LUZ -->
+  <section id="estudos-luz">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Seus estudos sobre a luz</span>
+        <h2>O prisma que revelou o espectro</h2>
+      </div>
+      <div class="two-col reverse">
+        <div class="plate">
+          <figure>
+            <div class="frame">
+              <img src="img2.png" alt="Prisma decompondo a luz branca em espectro de cores" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <span class="placeholder-label" style="display:none;">Fig. 2 — espaço reservado para<br><b>img2.png</b><br>Prisma decompondo a luz branca</span>
+            </div>
+            <figcaption><b>Fig. 2</b> — Feixe de luz branca atravessando um prisma e se separando em um espectro de cores.</figcaption>
+          </figure>
+        </div>
+        <div class="prose">
+          <p>Isaac Newton realizou importantes estudos sobre a luz, utilizando prismas para demonstrar que a luz branca é formada por várias cores. Ao passar pelo prisma, a luz se separava em um espectro de cores, semelhante ao arco-íris.</p>
+          <p>Suas experiências ajudaram a comprovar que as cores fazem parte da própria luz e contribuíram para uma melhor compreensão da formação do arco-íris e de fenômenos relacionados à luz e às cores.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Como funciona o disco de Newton?</span>
+        <h2>Da divisão das cores ao branco aparente</h2>
+      </div>
+
+      <ol class="mech-list">
+        <li>
+          <span class="mech-num">01</span>
+          <div class="mech-body">
+            <h3>Divisão das cores</h3>
+            <p>O disco é dividido em várias partes, cada uma pintada com uma cor do espectro visível.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mech-num">02</span>
+          <div class="mech-body">
+            <h3>Rotação</h3>
+            <p>Quando o disco começa a girar rapidamente, as cores passam diante dos nossos olhos em sequência.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mech-num">03</span>
+          <div class="mech-body">
+            <h3>Mistura visual</h3>
+            <p>Devido à velocidade da rotação, nossos olhos não conseguem distinguir cada cor separadamente.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mech-num">04</span>
+          <div class="mech-body">
+            <h3>Aparência branca</h3>
+            <p>As cores se misturam visualmente e o disco passa a parecer branco ou esbranquiçado.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mech-num">05</span>
+          <div class="mech-body">
+            <h3>Conclusão</h3>
+            <p>O experimento demonstra que a luz branca pode ser associada à combinação de diferentes cores.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TUTORIAL -->
+  <section id="tutorial">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Tutorial</span>
+        <h2>Monte o seu próprio disco</h2>
+      </div>
+      <div class="tutorial-grid">
+        <div class="materials">
+          <h3>Materiais</h3>
+          <ul>
+            <li>Cartolina</li>
+            <li>Lápis de cor ou tinta</li>
+            <li>Tesoura</li>
+            <li>Régua</li>
+            <li>Lápis</li>
+            <li>Motor</li>
+          </ul>
+        </div>
+        <div class="steps">
+          <div class="step"><h4>Desenhar um círculo no papel.</h4></div>
+          <div class="step"><h4>Dividi-lo em sete partes iguais.</h4></div>
+          <div class="step"><h4>Colorir cada parte.</h4><p>Vermelho, laranja, amarelo, verde, azul, índigo e violeta.</p></div>
+          <div class="step"><h4>Recortar o círculo e fazer um furo no meio.</h4></div>
+          <div class="step"><h4>Conectar o motor ao furo do disco e ligar.</h4></div>
+          <div class="step"><h4>Observar o resultado.</h4></div>
+        </div>
+      </div>
+
+      <div class="plate" style="margin-top:44px; max-width:520px;">
+        <figure>
+          <div class="frame">
+            <img src="img3.png" alt="Disco de Newton artesanal montado em cartolina" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="placeholder-label" style="display:none;">Fig. 3 — espaço reservado para<br><b>img3.png</b><br>Disco de Newton artesanal, pronto para girar</span>
+          </div>
+          <figcaption><b>Fig. 3</b> — Disco de Newton artesanal, feito em cartolina, pronto para ser acoplado ao motor.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- O QUE APRENDEMOS -->
+  <section id="aprendizado">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">O que aprendemos?</span>
+        <h2>Da física abstrata à experiência visual</h2>
+      </div>
+      <div class="prose" style="max-width:760px; margin-bottom:36px;">
+        <p>No geral, aprendemos que a luz branca é composta por várias cores, e o Disco de Newton demonstra isso ao reunir essas cores em um círculo. Quando o disco gira rapidamente, as cores passam diante dos olhos em sequência e são percebidas quase ao mesmo tempo, fazendo com que o cérebro interprete essa combinação como uma cor próxima do branco. Assim, o experimento mostra como a combinação das cores da luz e a velocidade de percepção dos nossos olhos influenciam o que enxergamos.</p>
+        <p>O Disco de Newton ajuda estudantes a aprender sobre fenômenos da luz porque transforma um conceito da Física, que pode parecer abstrato e difícil de compreender, em uma experiência visual e prática. Ao construir e girar o disco, os alunos conseguem observar diretamente a luz branca e entender os conceitos de luz e percepção visual.</p>
+      </div>
+      <blockquote class="pull">
+        "O experimento mostra como a combinação das cores da luz e a velocidade de percepção dos nossos olhos influenciam o que enxergamos."
+        <span>— Conclusão do experimento</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- CURIOSIDADES -->
+  <section id="curiosidades">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Curiosidades</span>
+        <h2>Detalhes que poucos conhecem</h2>
+      </div>
+    </div>
+    <div class="curio-grid">
+      <div class="curio-card">
+        <span class="tag">Precisão em laboratório</span>
+        <p>O experimento feito em papel quase sempre resulta em um tom cinza ou bege claro. Para resolver isso, laboratórios modernos de física utilizam o <strong>Disco de LEDs</strong>, que, quando girado rapidamente, faz as cores se tornarem um branco brilhante e perfeito.</p>
+        <figure class="plate" style="margin-top:16px;">
+          <div class="frame">
+            <img src="img5.png" alt="Disco de LEDs girando em laboratório de física moderno" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="placeholder-label" style="display:none;">Fig. 5 — espaço reservado para<br><b>img5.png</b><br>Disco de LEDs em laboratório</span>
+          </div>
+          <figcaption><b>Fig. 5</b> — Disco de LEDs em rotação, usado em laboratórios modernos.</figcaption>
+        </figure>
+      </div>
+      <div class="curio-card">
+        <span class="tag">A recepção em 1672</span>
+        <p>Quando Newton apresentou suas descobertas sobre a luz e as cores em 1672, cientistas renomados o criticaram. Eles acreditavam que o prisma de vidro "sujava" a luz pura do Sol com cores, e não que o branco fosse a soma delas.</p>
+      </div>
+      <div class="curio-card">
+        <span class="tag">Aditiva × subtrativa</span>
+        <p>Ao girar o disco, nossos olhos fazem uma soma das luzes refletidas <strong>(síntese aditiva)</strong>. Já a mistura de tintas, por exemplo, teria como resultado um marrom ou cinza <strong>(síntese subtrativa)</strong>.</p>
+        <figure class="plate" style="margin-top:16px;">
+          <div class="frame">
+            <img src="img4.png" alt="Diagrama comparando síntese aditiva da luz e síntese subtrativa das tintas" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="placeholder-label" style="display:none;">Fig. 4 — espaço reservado para<br><b>img4.png</b><br>Síntese aditiva × síntese subtrativa</span>
+          </div>
+          <figcaption><b>Fig. 4</b> — Comparação entre a síntese aditiva da luz e a síntese subtrativa das tintas.</figcaption>
+        </figure>
+      </div>
+      <div class="curio-card">
+        <span class="tag">Sete cores, sete notas</span>
+        <p>Newton escolheu dividir o disco em sete cores por causa de uma crença filosófica da época, associando as cores às sete notas musicais da escala diatônica.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="fmark">Disco de Newton</div>
+        <p>Um recurso educacional sobre óptica, síntese aditiva da luz e o legado de Isaac Newton.</p>
+      </div>
+      <p>Site construído a partir de pesquisa sobre o disco de Newton — física, história e tutorial de montagem.</p>
+    </div>
+    <small>Espaços de imagem: img1.png · img2.png · img3.png · img4.png · img5.png — veja o arquivo LEIA-ME.txt para instruções.</small>
+  </div>
+</footer>
+
+<script>
+  const shell = document.getElementById('discShell');
+  const toggle = document.getElementById('discToggle');
+  toggle.addEventListener('click', () => {
+    const isFast = shell.classList.toggle('fast');
+    toggle.textContent = isFast ? 'Desacelerar rotação' : 'Acelerar rotação';
+  });
+</script>
+
+</body>
+</html>
